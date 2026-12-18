@@ -10,3 +10,12 @@
 </table>
 
 **The repository contains code referred to the work:**
+
+*Vincenzo Pasquadibisceglie, Gianluca Zaza*
+
+
+[*FEDORA: Fuzzy logic EnhanceD visiOn tRAnsformer*]
+
+# How to Use
+
+## Step 1: Prepare the Dataset
