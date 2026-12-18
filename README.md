@@ -1,10 +1,10 @@
 <table border="0">
   <tr>
     <td valign="middle" width="200">
-<img width="1024" height="1024" alt="flint" src="https://github.com/user-attachments/assets/1da0c463-af24-459a-a4c0-59f435429edc" />
+<img width="800" height="800" alt="image" src="https://github.com/user-attachments/assets/396bff65-d6a9-49d8-84a5-189950a9db15" />
     </td>
     <td align="right" valign="middle">
-      <h1>FLINT: Fuzzy Logic meets vIsioN Transformers</h1>
+      <h1>FEDORA: Fuzzy logic EnhanceD visiOn tRAnsformer</h1>
     </td>
   </tr>
 </table>
