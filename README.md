@@ -15,6 +15,8 @@
 
 [*FEDORA: Fuzzy logic EnhanceD visiOn tRAnsformer*](https://doi.org/10.1016/j.eswa.2026.135558)
 
+<img width="1352" height="444" alt="flint_pipeline" src="https://github.com/user-attachments/assets/03c75688-22e7-458a-ac9a-f47d4426ca15" />
+
 Please cite our work if you find it useful for your research and work.
 
 ```
@@ -68,12 +70,11 @@ dataset/
 ```
 
 - Files are comma-separated, with a header row.
-- All features must be numeric (non-numeric values are treated as missing).
-- The class label must be the **last column**.
+- All features must be numeric.
 
 The repository includes `iris` as an example.
 
-## Step 2: Fuzzification
+## Step 2: Fuzzification step
 
 ```bash
 python -m fuzzification.fuzzify <DATASET> -b dataset -l <LABEL> -o fuzzified/<DATASET>
@@ -83,7 +84,7 @@ Membership functions are fitted on the training set only, then applied to both s
 
 Output: `fuzzified/<DATASET>/*.parquet` and `fuzzy_params/<DATASET>_fuzzy_params.csv`.
 
-## Step 3: Image Encoding
+## Step 3: Multi-Patch Image Encoding
 
 ```bash
 python -m image_encoding.tab2img <DATASET> <K>
@@ -93,7 +94,7 @@ Each feature becomes a patch and each pixel of the patch encodes a membership de
 
 Output: images and labels (`.npy`) in `image/<K>/<DATASET>/`.
 
-## Step 4: Train the Vision Transformer
+## Step 4: ViT Training
 
 ```bash
 python -m neural_network.fit_vit --dataset <DATASET> --terms <K>
@@ -111,7 +112,7 @@ python -m neural_network.eval_vit --dataset <DATASET> --terms <K>
 
 Prints the classification report, AUROC and AUPRC on the test set.
 
-## Step 6: Compute Integrated Gradients
+## Step 6: Integrated Gradients
 
 ```bash
 python -m rules_extraction.compute_ig --dataset <DATASET> --terms <K>
@@ -121,7 +122,7 @@ Computes pixel attributions for the correctly classified training samples.
 
 Output: `xai_test/<DATASET>/`.
 
-## Step 7: Build the Class Prototypes
+## Step 7: IF-THEN the Class Prototypes
 
 ```bash
 python -m rules_extraction.make_proto --dataset <DATASET> --terms <K>
