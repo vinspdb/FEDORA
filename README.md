@@ -14,7 +14,7 @@
 *Vincenzo Pasquadibisceglie, Gianluca Zaza*
 
 
-[*FEDORA: Fuzzy logic EnhanceD visiOn tRAnsformer*]
+[*FEDORA: Fuzzy logic EnhanceD visiOn tRAnsformer*](https://doi.org/10.1016/j.eswa.2026.135558)
 
 # How to Use
 
