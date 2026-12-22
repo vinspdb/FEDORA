@@ -34,4 +34,119 @@ abstract = {Achieving high predictive performance while maintaining model transp
 
 # How to Use
 
+All commands must be run from the root of the repository. In the examples, replace:
+
+| Placeholder | Meaning | Example |
+|---|---|---|
+| `<DATASET>` | name of the dataset folder inside `dataset/` | `iris` |
+| `<LABEL>` | name of the class column | `class` |
+| `<K>` | number of fuzzy terms: `k3`, `k5` or `k7` | `k5` |
+
+## Installation
+
+Python 3.12 or later is required by the pinned dependencies.
+
+```bash
+git clone https://github.com/vinspdb/FEDORA.git
+cd FEDORA
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+`requirements.txt` pins CUDA 12 packages, so it targets a machine with an NVIDIA GPU.
+
 ## Step 1: Prepare the Dataset
+
+Create a folder with the training and test splits:
+
+```
+dataset/
+└── <DATASET>/
+    ├── fold_train.csv
+    └── fold_test.csv
+```
+
+- Files are comma-separated, with a header row.
+- All features must be numeric (non-numeric values are treated as missing).
+- The class label must be the **last column**.
+
+The repository includes `iris` as an example.
+
+## Step 2: Fuzzification
+
+```bash
+python -m fuzzification.fuzzify <DATASET> -b dataset -l <LABEL> -o fuzzified/<DATASET>
+```
+
+Membership functions are fitted on the training set only, then applied to both splits. By default, the 3-, 5- and 7-term versions are all generated (use `-n 5` to generate only one).
+
+Output: `fuzzified/<DATASET>/*.parquet` and `fuzzy_params/<DATASET>_fuzzy_params.csv`.
+
+## Step 3: Image Encoding
+
+```bash
+python -m image_encoding.tab2img <DATASET> <K>
+```
+
+Each feature becomes a patch and each pixel of the patch encodes a membership degree.
+
+Output: images and labels (`.npy`) in `image/<K>/<DATASET>/`.
+
+## Step 4: Train the Vision Transformer
+
+```bash
+python -m neural_network.fit_vit --dataset <DATASET> --terms <K>
+```
+
+Runs 20 Hyperopt trials, with up to 200 epochs each and early stopping. 20% of the training set is used for validation.
+
+Output: `model/`, `config/`, `metrics/` and `log/`.
+
+## Step 5: Evaluate
+
+```bash
+python -m neural_network.eval_vit --dataset <DATASET> --terms <K>
+```
+
+Prints the classification report, AUROC and AUPRC on the test set.
+
+## Step 6: Compute Integrated Gradients
+
+```bash
+python -m rules_extraction.compute_ig --dataset <DATASET> --terms <K>
+```
+
+Computes pixel attributions for the correctly classified training samples.
+
+Output: `xai_test/<DATASET>/`.
+
+## Step 7: Build the Class Prototypes
+
+```bash
+python -m rules_extraction.make_proto --dataset <DATASET> --terms <K>
+```
+
+Averages the attributions per class and keeps the relevant fuzzy terms at thresholds 0.25, 0.5 and 0.75.
+
+Output: `xai_active_patch/<DATASET>/`.
+
+## Step 8: Surrogate Model
+
+```bash
+python -m rules_extraction.surrogate --dataset <DATASET> --terms <K>
+```
+
+Builds a fuzzy IF–THEN rule classifier from the prototypes and prints its confusion matrix and classification report on the test set, for each threshold.
+
+## Full Example (Iris, 5 terms)
+
+```bash
+python -m fuzzification.fuzzify iris -b dataset -l class -o fuzzified/iris
+python -m image_encoding.tab2img iris k5
+python -m neural_network.fit_vit --dataset iris --terms k5
+python -m neural_network.eval_vit --dataset iris --terms k5
+python -m rules_extraction.compute_ig --dataset iris --terms k5
+python -m rules_extraction.make_proto --dataset iris --terms k5
+python -m rules_extraction.surrogate --dataset iris --terms k5
+```
